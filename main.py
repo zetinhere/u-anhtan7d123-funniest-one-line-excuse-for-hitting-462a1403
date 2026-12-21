@@ -1,22 +1,10 @@
-"""One-line excuse for hitting snooze.
+"""A tiny snooze-button defence, delivered as a single line.
 
-Candidates weighed while writing this (premise + end twist, freshness,
-sleepy-person charm, clean single sentence asking for five more minutes):
-
-- promoted in a dream / check if the raise is real
-    Specific and visual, but the stakes stay pleasant; nothing is at risk.
-- bed filed for custody / legally have to stay
-    Fresh legal angle, yet it sounds like a gag aimed at the reader
-    rather than a half-asleep person bargaining with an alarm.
-- 2 a.m. me promised the alarm would be merciful
-    Charming and relatable, but negotiating with a past self is a
-    well-worn angle and the twist lands softly.
-- dream finally has a plot / waking up would be a spoiler
-    Clean and short, though the dream-as-story idea is familiar.
-- quit my job in my dream / check if I can still afford breakfast
-    Chosen: a reckless dream decision, real morning stakes, and the
-    concrete final word "breakfast" carries the twist. It also keeps
-    the absurd sleepy logic that staying asleep can settle the bill.
+The joke turns a lazy request into sudden financial panic: the sleeper
+has not merely overslept, they have apparently resigned in a dream and
+now need a moment to work out whether breakfast is still in budget.
+That small, very awake worry is what makes the extra five minutes feel
+urgent rather than indulgent.
 """
 
 import os
@@ -26,30 +14,26 @@ LINE = (
     "and need to check if I can still afford breakfast."
 )
 
-OUTPUT_PATH = "/output/entry.txt"
-MAX_CHARS = 200
 
-
-def check_line(line: str) -> None:
-    """Guard the gate rules: one sentence, 1-200 chars, asks for five."""
-    if not 1 <= len(line) <= MAX_CHARS:
-        raise ValueError(f"line must be 1-{MAX_CHARS} characters")
-    if line != line.strip() or "\n" in line:
-        raise ValueError("line must be a single trimmed line")
-    if not line.endswith(".") or line.count(".") != 1:
-        raise ValueError("line must be exactly one sentence")
+def check(line):
+    """Refuse anything that stops being one short snooze excuse."""
+    if not 1 <= len(line) <= 200:
+        raise ValueError("the excuse must fit in 1-200 characters")
     if "five more minutes" not in line.lower():
-        raise ValueError("line must ask for five more minutes")
+        raise ValueError("the excuse must ask for five more minutes")
+    if "\n" in line or "\r" in line:
+        raise ValueError("the excuse must stay on one line")
+    if line != line.strip():
+        raise ValueError("the excuse must not carry stray outer spaces")
+    endings = sum(line.count(mark) for mark in ".!?")
+    if endings != 1 or not line.endswith("."):
+        raise ValueError("the excuse must be exactly one sentence")
 
 
-def main() -> None:
-    check_line(LINE)
-    output_dir = os.path.dirname(OUTPUT_PATH)
-    # The grader provides /output writable but owned by another uid;
-    # never chmod it (that raises EPERM and fails the whole run).
-    os.makedirs(output_dir, exist_ok=True)
-    # No chmod anywhere: default modes are fine for the gate to read.
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as handle:
+def main():
+    check(LINE)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as handle:
         handle.write(LINE)
 
 
